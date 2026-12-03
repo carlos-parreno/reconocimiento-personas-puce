@@ -62,6 +62,7 @@ def sanitizar_notebook(
     ruta_privada: Path,
     ruta_publica: Path,
     conservar_salidas_seguras: bool = True,
+    conservar_graficas_sin_rostros: bool = False,
 ) -> Dict[str, Any]:
     """Produce copia pública limpia sin imágenes de rostros ni rutas/identidades privadas."""
     if not ruta_privada.is_file():
@@ -85,14 +86,22 @@ def sanitizar_notebook(
                 celda["outputs"] = []
                 celda["execution_count"] = None
             else:
+                tiene_rostros = any(tok in src for tok in ("MODO_PUBLICO", "GradCAM", "imshow"))
+                omitir_imagenes = (not conservar_graficas_sin_rostros) or tiene_rostros
                 nuevas_salidas: List[Dict[str, Any]] = []
                 for out in celda.get("outputs", []):
                     data = out.get("data", {})
-                    if any(k.startswith("image/") for k in data):
+                    if omitir_imagenes and any(k.startswith("image/") for k in data):
                         imagenes_eliminadas += 1
-                    limpia = limpiar_salida(out)
-                    if limpia is not None:
-                        nuevas_salidas.append(limpia)
+                        limpia = limpiar_salida(out)
+                        if limpia is not None:
+                            nuevas_salidas.append(limpia)
+                    elif any(k.startswith("image/") for k in data):
+                        nuevas_salidas.append(copy.deepcopy(out))
+                    else:
+                        limpia = limpiar_salida(out)
+                        if limpia is not None:
+                            nuevas_salidas.append(limpia)
                 celda["outputs"] = nuevas_salidas
 
     ruta_publica.parent.mkdir(parents=True, exist_ok=True)
@@ -115,12 +124,19 @@ def exportar_html(ruta_privada: Path, ruta_html: Path) -> Path:
     with ruta_privada.open("r", encoding="utf-8") as fh:
         nb = json.load(fh)
 
+    try:
+        from markdown_it import MarkdownIt
+        md_renderer = MarkdownIt("commonmark").enable("table")
+    except Exception:
+        md_renderer = None
+
     bloques: List[str] = []
     for idx, celda in enumerate(nb.get("cells", [])):
         ctype = celda.get("cell_type")
         src = "".join(celda.get("source", []))
         if ctype == "markdown":
-            bloques.append(f'<section class="cell md"><pre class="md-src">{html.escape(src)}</pre></section>')
+            cuerpo_md = md_renderer.render(src) if md_renderer is not None else f'<pre class="md-src">{html.escape(src)}</pre>'
+            bloques.append(f'<section class="cell md">{cuerpo_md}</section>')
         elif ctype == "code":
             ec = celda.get("execution_count")
             label = f"In [{ec if ec is not None else ' '}]:"
@@ -157,14 +173,18 @@ def exportar_html(ruta_privada: Path, ruta_html: Path) -> Path:
 <meta charset="utf-8"/>
 <title>Notebook Privado Ejecutado - Reconocimiento de Personas</title>
 <style>
-  body {{ font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 1080px; margin: 24px auto; padding: 0 16px; background: #f8fafc; color: #0f172a; }}
+  body {{ font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 1080px; margin: 24px auto; padding: 0 16px; background: #f8fafc; color: #0f172a; line-height: 1.55; }}
   .cell {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; }}
+  .md h1, .md h2, .md h3 {{ margin-top: 0.4em; margin-bottom: 0.5em; color: #0f172a; }}
+  .md code {{ background: #f1f5f9; padding: 2px 5px; border-radius: 4px; font-size: 0.9em; }}
+  .md blockquote {{ border-left: 4px solid #3b82f6; margin: 10px 0; padding: 6px 14px; background: #eff6ff; color: #1e293b; border-radius: 0 6px 6px 0; }}
+  .md table, .out-html table {{ border-collapse: collapse; margin: 10px 0; font-size: 13.5px; width: 100%; }}
+  .md th, .md td, .out-html th, .out-html td {{ border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }}
+  .md th, .out-html th {{ background: #f1f5f9; font-weight: 600; }}
   .md-src {{ white-space: pre-wrap; font-family: inherit; margin: 0; line-height: 1.5; }}
   .in-label {{ font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }}
   .code-src {{ background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }}
   .out-text {{ background: #f1f5f9; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12.5px; }}
-  .out-html table {{ border-collapse: collapse; margin: 8px 0; font-size: 13px; }}
-  .out-html th, .out-html td {{ border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }}
   .out-img {{ max-width: 100%; height: auto; display: block; margin: 10px 0; border-radius: 4px; }}
 </style>
 </head>
@@ -199,6 +219,11 @@ def main() -> int:
         help="Ruta opcional para exportar la copia privada ejecutada a HTML autocontenido (Drive).",
     )
     parser.add_argument(
+        "--conservar-graficas",
+        action="store_true",
+        help="Conserva gráficas métricas sin rostros (curvas A/B, matriz de confusión, FAR/FRR) y elimina solo imágenes con rostros.",
+    )
+    parser.add_argument(
         "--sin-salidas",
         action="store_true",
         help="Vacía por completo todas las salidas de código en la copia pública.",
@@ -209,12 +234,13 @@ def main() -> int:
         args.privado,
         args.publico,
         conservar_salidas_seguras=not args.sin_salidas,
+        conservar_graficas_sin_rostros=args.conservar_graficas,
     )
     if args.html is not None:
         html_out = exportar_html(args.privado, args.html)
         resumen["ruta_html"] = str(html_out)
     print(json.dumps(resumen, indent=2, ensure_ascii=False))
-    if resumen["contiene_imagenes_en_json"]:
+    if (not args.conservar_graficas) and resumen["contiene_imagenes_en_json"]:
         raise RuntimeError("Fallo de auditoría: la copia pública aún contiene imágenes incrustadas.")
     return 0
 
