@@ -10,17 +10,25 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List
 
-PATRONES_SENSIBLES = [
-    re.compile(r"C:\\\\?proyecto_reconocimiento_personas", re.IGNORECASE),
-    re.compile(r"/content/drive/MyDrive/[^\s\"']+", re.IGNORECASE),
-    re.compile(r"Carlos Parreño", re.IGNORECASE),
-    re.compile(r"Nancy Chango", re.IGNORECASE),
-    re.compile(r"Ana Paula", re.IGNORECASE),
-    re.compile(r"Romel Quintuña", re.IGNORECASE),
-    re.compile(r"Carlos Ortega", re.IGNORECASE),
-    re.compile(r"Mateo Lopez", re.IGNORECASE),
-    re.compile(r"Richard Herkt", re.IGNORECASE),
-]
+def _cargar_patrones_sensibles() -> List[re.Pattern[str]]:
+    patrones = [
+        re.compile(r"C:\\\\?proyecto_reconocimiento_personas", re.IGNORECASE),
+        re.compile(r"/content/drive/MyDrive/[^\s\"']+", re.IGNORECASE),
+    ]
+    ruta_priv = Path("config/nombres_privados.json")
+    if ruta_priv.is_file():
+        try:
+            nombres = json.loads(ruta_priv.read_text(encoding="utf-8"))
+            if isinstance(nombres, dict):
+                for nombre in nombres.values():
+                    if isinstance(nombre, str) and nombre.strip():
+                        patrones.append(re.compile(re.escape(nombre.strip()), re.IGNORECASE))
+        except Exception:
+            pass
+    return patrones
+
+
+PATRONES_SENSIBLES = _cargar_patrones_sensibles()
 
 
 def limpiar_salida(output: Dict[str, Any]) -> Dict[str, Any] | None:
