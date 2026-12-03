@@ -1,0 +1,45 @@
+# Entornos virtuales y compilados de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Videos crudos y pruebas locales
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.m4v
+data/raw_videos/
+data/raw_fotos/
+data/prueba_codigo_sintetica/
+
+# Recortes, desconocidos, manifiestos privados y muestras de auditoría
+data/faces/
+data/unknowns/
+data/privado/
+data/manifiesto*.csv
+
+# Consentimientos y documentos privados / guiones personales
+*consentimiento*.pdf
+*consentimientos*
+docs/
+
+# Checkpoints y pesos de modelos
+*.pt
+*.pth
+*.onnx
+*.onnx.data
+models/
+
+# Mapeo de identidades reales, cuaderno privado ejecutado y material de clase local
+config/nombres_privados.json
+notebooks/privado/
+referencia/

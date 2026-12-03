@@ -1,0 +1,11 @@
+# Verificado con Python 3.14.7 en Windows 11 (CPU AMD64, sin OpenCV / cv2)
+torch==2.15.0
+torchvision==0.29.2
+onnxruntime==1.32.0
+av==19.0.2
+gradio==6.33.0
+pillow==13.0.0
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+scikit-learn==1.9.1

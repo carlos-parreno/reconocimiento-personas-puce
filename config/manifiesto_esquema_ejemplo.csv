@@ -1,0 +1,7 @@
+ruta_video,id_persona,id_sesion,particion,autorizado,es_registrado,notas
+data/raw_videos/persona_01/sesion_01_clip1.mp4,persona_01,s01,train,true,true,Mismo dia/luz que clip2 (misma sesion)
+data/raw_videos/persona_01/sesion_01_clip2.mp4,persona_01,s01,train,true,true,Segundo clip de sesion s01
+data/raw_videos/persona_01/sesion_02.mp4,persona_01,s02,val,true,true,Otro dia e iluminacion
+data/raw_videos/persona_01/sesion_03.mp4,persona_01,s03,test,true,true,Tercera sesion independiente
+data/raw_videos/desconocidos/desconocido_a_s01.mp4,desconocido_01,u_s01,calibracion,true,false,Persona no registrada para calibracion
+data/raw_videos/desconocidos/desconocido_b_s01.mp4,desconocido_02,u_s02,prueba,true,false,Persona no registrada distinta para prueba
