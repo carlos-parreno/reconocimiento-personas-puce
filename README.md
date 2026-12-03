@@ -99,21 +99,21 @@ Argumentos configurables: `--umbral`, `--nombres`, `--usar-nombre-pila`, `--cada
 ## 5. Resultados medidos y verificación
 
 ### A. Entrenamiento y evaluación en Google Colab T4 (`EfficientNet-B0`)
-- **Dataset auditado:** `4` clases registradas (`persona_01` `182` recortes, `persona_02` `267`, `persona_03` `79`, `persona_04` `76`) + **`43` imágenes de no registrados** (`21` calibración / `22` prueba, incluyendo `16` retratos con licencia abierta `CC0`/`CC BY`/`CC BY-SA` de Wikimedia Commons), **`0` cruces de sesiones** y **`0` recortes borrosos**.
+- **Dataset auditado:** `4` clases registradas (`persona_01` `182` recortes, `persona_02` `287`, `persona_03` `79`, `persona_04` `76`) + **`43` imágenes de no registrados** (`21` calibración / `22` prueba, incluyendo `16` retratos con licencia abierta `CC0`/`CC BY`/`CC BY-SA` de Wikimedia Commons), **`0` cruces de sesiones** y **`0` recortes borrosos**.
 - **Comparación A/B en validación:**
 
 | Experimento | Modo | Mejor época | `val_loss` | `val_acc` |
 |---|---|---|---|---|
-| **`A/B 2 - LR backbone 3e-4` (ganador)** | FT parcial (`3,160,864` params) | `6` | **`0.0774`** | **`100.0 %`** |
-| `Base - FT parcial` (`lr_backbone=1e-4`) | FT parcial (`3,160,864` params) | `12` | `0.1583` | `94.7 %` (`100.0 %` ép. 6) |
-| `A/B 3 - Weight decay 1e-3` | FT parcial (`3,160,864` params) | `12` | `0.1583` | `94.7 %` (`100.0 %` ép. 6) |
-| `A/B 4 - Ruido gaussiano 0.03` | FT parcial (`3,160,864` params) | `9` | `0.2259` | `100.0 %` |
-| `A/B 1 - Solo cabeza (FE)` | Backbone congelado (`5,124` params) | `12` | `0.5664` | `68.4 %` |
+| **`A/B 2 - LR backbone 3e-4` (ganador)** | FT parcial (`3,160,864` params) | `8` | **`0.0422`** | **`100.0 %`** |
+| `A/B 3 - Weight decay 1e-3` | FT parcial (`3,160,864` params) | `8` | `0.1424` | `100.0 %` |
+| `Base - FT parcial` (`lr_backbone=1e-4`) | FT parcial (`3,160,864` params) | `8` | `0.1425` | `100.0 %` |
+| `A/B 4 - Ruido gaussiano 0.03` | FT parcial (`3,160,864` params) | `12` | `0.2385` | `97.4 %` (`100.0 %` ép. 5) |
+| `A/B 1 - Solo cabeza (FE)` | Backbone congelado (`5,124` params) | `9` | `0.5880` | `60.5 %` |
 
-- **Evaluación única en `test` (umbral bloqueado `0.950`):**
-  - **Exactitud del clasificador cerrado (solo registrados):** **`97.44 %` (`38/39`)**
-  - **Exactitud del sistema abierto con «Desconocido»:** **`81.97 %` (`50/61`)**
-  - **Rechazos falsos (FRR):** **`5.13 %` (`2/39`)** | **Aceptaciones falsas (FAR):** `40.91 %` (`9/22`) | **Confusiones entre registrados aceptados:** **`0/37`**
+- **Evaluación única en `test` (umbral bloqueado `0.925`):**
+  - **Exactitud del clasificador cerrado (solo registrados):** **`100.00 %` (`39/39`)**
+  - **Exactitud del sistema abierto con «Desconocido»:** **`88.52 %` (`54/61`)**
+  - **Rechazos falsos (FRR):** **`2.56 %` (`1/39`)** | **Aceptaciones falsas (FAR):** **`27.27 %` (`6/22`)** | **Confusiones entre registrados aceptados:** **`0/38`**
   - **Paridad de exportación:** checkpoint de `16.34 MB`, diferencia máxima tras recarga `0.00e+00`.
 
 ### B. Rendimiento técnico en CPU local (Windows 11, `640×480`)
