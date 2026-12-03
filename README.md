@@ -43,8 +43,8 @@ Visualización en tiempo real (src/app.py -> cajas, nombre/Desconocido, confianz
 
 ```powershell
 # 1. Clonar el repositorio e ingresar al directorio
-git clone <URL_DEL_REPOSITORIO_PUBLICO>
-cd reconocimiento-personas
+git clone https://github.com/carlos-parreno/reconocimiento-personas-puce.git
+cd reconocimiento-personas-puce
 
 # 2. Crear y activar entorno virtual con Python 3.14.x
 python -m venv .venv
@@ -123,18 +123,21 @@ Argumentos configurables: `--umbral`, `--nombres`, `--usar-nombre-pila`, `--cada
 - **3 rostros simultáneos con asociación por IoU (`--cada-n-cuadros 2`):** `7.91 FPS` mostrados (`8.3 FPS` reloj real, `17.5 inf/s` de clasificador).
 *(Optimizaciones activas en CPU: `allow_spinning=0` con 6 hilos en ONNX Runtime, `torch.set_num_threads(6)`, `channels_last` y traza congelada en PyTorch).*
 
-### C. Capturas de la aplicación en vivo (espacio para evidencias)
-> *Colocar aquí capturas seguras antes de la entrega final (evitar exponer rostros sin autorización si el repositorio es público):*
+### C. Capturas de la aplicación y resultados en Colab
 
-- **Interfaz Gradio — Reconocimiento en vivo:**
-  <!-- Reemplazar la ruta cuando agregues la captura, por ejemplo: assets/capturas/demo_vivo.png -->
-  `[ESPACIO PARA CAPTURA 1: Detección en vivo con caja verde, identidad y FPS]`
-- **Interfaz Gradio — Rechazo de «Desconocido» y multi-rostro:**
-  <!-- Reemplazar la ruta cuando agregues la captura, por ejemplo: assets/capturas/demo_multicara.png -->
-  `[ESPACIO PARA CAPTURA 2: Escena con persona registrada + Desconocido / 3 rostros simultáneos]`
-- **Resultados en Colab (curvas A/B y matriz de confusión):**
-  <!-- Reemplazar la ruta cuando agregues la captura, por ejemplo: assets/capturas/colab_metricas.png -->
-  `[ESPACIO PARA CAPTURA 3: Curvas de entrenamiento A/B y matriz de confusión]`
+- **Interfaz Gradio — Reconocimiento en vivo (rostro pixelado por privacidad, `9.7 FPS`):**
+
+  ![Detección en vivo](assets/capturas/demo_vivo.jpg)
+
+- **Interfaz Gradio — Rechazo de «Desconocido» (retrato con licencia abierta Wikimedia Commons):**
+
+  ![Rechazo de Desconocido](assets/capturas/demo_desconocido.jpg)
+
+- **Curvas del modelo ganador (`A/B 2 - LR backbone 3e-4`) y calibración FAR/FRR en Google Colab T4:**
+
+  ![Curvas de entrenamiento A/B 2](assets/capturas/colab_ab2.jpg)
+
+  ![Curva de calibración FAR/FRR](assets/capturas/colab_metricas.png)
 
 ### D. Video demostrativo
 - **Enlace al video (8–12 min):** `[PEGAR AQUÍ EL ENLACE DE DRIVE O YOUTUBE NO LISTADO TRAS GRABAR]`
