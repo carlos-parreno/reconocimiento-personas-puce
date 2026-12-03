@@ -39,7 +39,8 @@ docs/
 *.onnx.data
 models/
 
-# Mapeo de identidades reales, cuaderno privado ejecutado y material de clase local
+# Mapeo de identidades reales, cuaderno privado ejecutado, generador local y material de clase
 config/nombres_privados.json
 notebooks/privado/
 referencia/
+scripts/generar_notebook.py
