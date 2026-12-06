@@ -139,9 +139,6 @@ Argumentos configurables: `--umbral`, `--nombres`, `--usar-nombre-pila`, `--cada
 
   ![Curva de calibración FAR/FRR](assets/capturas/colab_metricas.png)
 
-### D. Video demostrativo
-- **Enlace al video (8–12 min):** `[PEGAR AQUÍ EL ENLACE DE DRIVE O YOUTUBE NO LISTADO TRAS GRABAR]`
-
 ---
 
 ## 6. Privacidad, ética y limitaciones
@@ -150,3 +147,10 @@ Argumentos configurables: `--umbral`, `--nombres`, `--usar-nombre-pila`, `--cada
 - **Dos copias del notebook:** la copia privada contiene muestras visuales reales y Grad-CAM para evaluación del docente; la copia pública en GitHub se ejecuta/sanitiza con `MODO_PUBLICO = True` sin rostros ni rutas privadas.
 - **Consentimiento y eliminación:** todos los participantes autorizan explícitamente su participación con fines exclusivamente académicos y los datos biométricos se eliminan al cierre del periodo académico.
 - **Limitaciones:** sensibilidad ante iluminación extrema, oclusiones parciales, ángulos severos de perfil y tamaño reducido de personas distintas en calibración de desconocidos.
+
+---
+
+## 7. Declaración transparente sobre el uso de IA
+
+- **Herramientas utilizadas:** Asistente de programación con IA (Antigravity / Gemini) como apoyo para la estructuración modular en Python (`PyAV`, `ONNX Runtime`, `EfficientNet-B0`, `Gradio`), auditoría de datos y adaptación del cuaderno de clase.
+- **Revisión y validación del equipo (Carlos Parreño y Nancy Chango):** Validación integral de hiperparámetros, curación y separación de sesiones sin fuga de datos, verificación de consentimientos, ejecución completa en Google Colab T4 y pruebas en vivo en CPU Windows 11.
