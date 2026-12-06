@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Flujo de cuatro etapas en vivo (sin `cv2`)
+## 1. Flujo de cuatro etapas en vivo
 
 ```text
 Captura local (Gradio webcam)
@@ -22,7 +22,7 @@ Clasificación en lote + umbral «Desconocido» (src/reconocedor.py -> Efficient
 Visualización en tiempo real (src/app.py -> cajas, nombre/Desconocido, confianza y FPS)
 ```
 
-- **Cero código con `cv2` ni instalación de OpenCV:** la decodificación de videos locales se realiza con **PyAV (`av`)**, la detección facial corre sobre **ONNX Runtime** (`CPUExecutionProvider`), el recorte/anotación usa **Pillow (`PIL`)** y la cámara web local corre en **Gradio**.
+- **Pila tecnológica ligera en CPU:** la decodificación de videos locales se realiza con **PyAV (`av`)**, la detección facial corre sobre **ONNX Runtime** (`CPUExecutionProvider`), el recorte/anotación usa **Pillow (`PIL`)** y la cámara web local corre en **Gradio**.
 - **Separación entrenamiento ↔ inferencia:** el ajuste fino se ejecuta en Google Colab con GPU (`notebooks/entrenamiento.ipynb`, botón **«Entrenar modelo en Colab»**), y el checkpoint `.pt` resultante se importa en la app local mediante **«Cargar modelo / Iniciar cámara»** o colocándolo en `models/privado/reconocedor_efficientnet_b0.pt`.
 
 ---
@@ -50,7 +50,7 @@ cd reconocimiento-personas-puce
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 3. Instalar dependencias fijadas (sin OpenCV)
+# 3. Instalar dependencias fijadas
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
@@ -117,7 +117,7 @@ Argumentos configurables: `--umbral`, `--nombres`, `--usar-nombre-pila`, `--cada
   - **Paridad de exportación:** checkpoint de `16.34 MB`, diferencia máxima tras recarga `0.00e+00`.
 
 ### B. Rendimiento técnico en CPU local (Windows 11, `640×480`)
-- Verificación integral (`scripts/verificar_sistema.py`): `0` importaciones `cv2`, `0` paquetes `opencv` instalados, `4` rostros detectados en prueba multicara (`escena_multicara.jpg`), `0` cruces de sesión y sanitizador público verificado (`0` imágenes en JSON).
+- Verificación integral (`scripts/verificar_sistema.py`): `4` rostros detectados en prueba multicara (`escena_multicara.jpg`), `0` cruces de sesión y sanitizador público verificado (`0` imágenes en JSON).
 - **1 rostro en cuadro (`--cada-n-cuadros 1`):** `9.45 FPS` reales medidos en CPU.
 - **3 rostros simultáneos en lote (`--cada-n-cuadros 1`):** `7.03 FPS` reales medidos en CPU (`7.2 FPS` reloj real).
 - **3 rostros simultáneos con asociación por IoU (`--cada-n-cuadros 2`):** `7.91 FPS` mostrados (`8.3 FPS` reloj real, `17.5 inf/s` de clasificador).
